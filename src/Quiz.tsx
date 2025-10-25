@@ -9,7 +9,7 @@ const QuizGame: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  const [gameStarted, setGameStarted] = useState(true); 
+  const [gameStarted, setGameStarted] = useState(false); 
   const [quizEnded, setQuizEnded] = useState(false);
   
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -58,6 +58,21 @@ const QuizGame: React.FC = () => {
     return () => clearInterval(intervalId);
   }, [gameStarted, quizEnded, isAnswered, timer]);
 
+  const handleStartGame = () => {
+    setGameStarted(true);
+    setQuizEnded(false);
+    setCurrentQuestionIndex(0);
+    setScore(0);
+    setTimer(TIME_PER_QUESTION);
+    setIsAnswered(false);
+    setSelectedAnswer(null);
+    setFeedback(null);
+  };
+
+  const handleSubmitScore = (name: string) => {
+    console.log('Score submitted for:', name, 'with score:', score);
+  };
+
   const handleAnswerSelect = useCallback((answer: string | null) => {
     if (isAnswered) return;
     setIsAnswered(true);
@@ -98,19 +113,32 @@ const QuizGame: React.FC = () => {
     return <div className={`${containerClasses} text-lg font-semibold text-red-600`}>Error: {error}</div>;
   }
 
-  if (quizEnded) {
+  
+
+  if (!gameStarted) {
     return (
       <div className={containerClasses}>
-        <h2 className="text-3xl font-bold text-gray-900 mb-4">Quiz Complete!</h2>
-        <p className="text-2xl my-6">
-          Your Score: <strong className="font-bold text-3xl text-blue-600">{score} / {questions.length}</strong>
-        </p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-4">Welcome to the Quiz!</h1>
+        <p className="text-lg text-gray-700 mb-6">You will have {TIME_PER_QUESTION} seconds per question.</p>
+        <button
+          onClick={handleStartGame}
+          className="text-xl font-bold px-10 py-3 rounded-lg cursor-pointer bg-blue-600 text-white transition-all duration-200 hover:bg-blue-700"
+        >
+          Start Game
+        </button>
       </div>
     );
   }
 
-  if (!gameStarted) {
-     return <div className={containerClasses}>Start Screen</div>
+  if (quizEnded) {
+    return (
+      <EndScreen
+        score={score}
+        totalQuestions={questions.length}
+        onRestart={handleStartGame}
+        onSubmitScore={handleSubmitScore}
+      />
+    );
   }
 
   if (!currentQuestion) {
@@ -177,6 +205,65 @@ const QuizGame: React.FC = () => {
           </button>
         </div>
       )}
+    </div>
+  );
+};
+
+interface EndScreenProps {
+  score: number;
+  totalQuestions: number;
+  onRestart: () => void;
+  onSubmitScore: (name: string) => void;
+}
+
+const EndScreen: React.FC<EndScreenProps> = ({ score, totalQuestions, onRestart, onSubmitScore }) => {
+  const [name, setName] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    onSubmitScore(name);
+    setSubmitted(true);
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto my-12 p-8 bg-white rounded-lg shadow-xl text-center">
+      <h2 className="text-3xl font-bold text-gray-900 mb-4">Quiz Complete!</h2>
+      <p className="text-2xl my-6">
+        Your Score: <strong className="font-bold text-3xl text-blue-600">{score} / {totalQuestions}</strong>
+      </p>
+
+      {!submitted ? (
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 mb-6">
+          <input
+            type="text"
+            placeholder="Enter your name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={15}
+            aria-label="Enter your name for the leaderboard"
+            className="grow p-3 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            type="submit"
+            className="text-lg font-semibold px-6 py-3 border-none rounded-lg cursor-pointer bg-green-600 text-white transition-all duration-200 hover:bg-green-700 disabled:bg-gray-400"
+            disabled={!name.trim()}
+          >
+            Save Score
+          </button>
+        </form>
+      ) : (
+        <p className="text-lg text-green-700 mb-4">Score saved!</p>
+      )}
+
+      <button
+        onClick={onRestart}
+        className="text-xl font-bold px-10 py-3 border-none rounded-lg cursor-pointer bg-blue-600 text-white transition-all duration-200 hover:bg-blue-700 mt-4"
+      >
+        Play Again
+      </button>
+
     </div>
   );
 };
