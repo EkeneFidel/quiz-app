@@ -1,73 +1,50 @@
-# React + TypeScript + Vite
+Nigerian Quiz Challenge
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A dynamic, timed quiz game built with React, TypeScript, and Tailwind CSS (v4). This project was created as a technical assessment and tests knowledge of Nigerian topics, Web3, and Tech.
 
-Currently, two official plugins are available:
+Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Timed Questions: 15-second timer for each question.
 
-## React Compiler
+Instant Feedback: See if your answer is correct or incorrect immediately.
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+Persistent Leaderboard: Top 5 high scores are saved to Local Storage.
 
-## Expanding the ESLint configuration
+Responsive UI: Clean, modern, and mobile-friendly design.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Frontend: React, TypeScript
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Styling: Tailwind CSS (v4)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Build Tool: Vite
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+CSS Processing: PostCSS (@tailwindcss/postcss, postcss-nesting)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+How to Run This Project
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Clone the repository:
+
+git clone [https://github.com/your-username/quiz-app.git](https://github.com/your-username/quiz-app.git)
+cd quiz-app
+
+Install dependencies:
+
+npm install
+
+Run the development server:
+
+npm run dev
+
+The application will be available at http://localhost:5173.
+
+How to Play
+
+Click "Start Quiz" to begin.
+
+Select an answer before the 15-second timer runs out.
+
+Click "Next Question" to continue.
+
+At the end, enter your name to save your score to the leaderboard.

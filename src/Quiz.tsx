@@ -1,8 +1,31 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { MOCK_QUESTIONS } from './data';
-import type { Question } from './types';
+import type { Question, ScoreEntry } from './types';
 
 const TIME_PER_QUESTION = 10;
+const LEADERBOARD_KEY = 'quizHighScores';
+const MAX_LEADERBOARD_ENTRIES = 5;
+
+const loadHighScores = (): ScoreEntry[] => {
+  try {
+    const data = localStorage.getItem(LEADERBOARD_KEY);
+    return data ? (JSON.parse(data) as ScoreEntry[]) : [];
+  } catch (error) {
+    console.error('Failed to load high scores:', error);
+    return [];
+  }
+};
+
+const saveHighScores = (scores: ScoreEntry[]) => {
+  try {
+    const sortedScores = scores
+      .sort((a, b) => b.score - a.score)
+      .slice(0, MAX_LEADERBOARD_ENTRIES);
+    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(sortedScores));
+  } catch (error) {
+    console.error('Failed to save high scores:', error);
+  }
+};
 
 const QuizGame: React.FC = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -19,6 +42,7 @@ const QuizGame: React.FC = () => {
   const [isAnswered, setIsAnswered] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [timer, setTimer] = useState(TIME_PER_QUESTION)
+  const [highScores, setHighScores] = useState<ScoreEntry[]>(loadHighScores);
   
   const currentQuestion = useMemo(() => questions[currentQuestionIndex], [questions, currentQuestionIndex]);
 
@@ -70,7 +94,16 @@ const QuizGame: React.FC = () => {
   };
 
   const handleSubmitScore = (name: string) => {
-    console.log('Score submitted for:', name, 'with score:', score);
+    const newEntry: ScoreEntry = {
+      id: Date.now().toString(),
+      name: name || 'Anonymous',
+      score: score,
+      date: Date.now(),
+    };
+    
+    const updatedScores = [...highScores, newEntry];
+    saveHighScores(updatedScores);
+    setHighScores(loadHighScores());
   };
 
   const handleAnswerSelect = useCallback((answer: string | null) => {
@@ -126,6 +159,7 @@ const QuizGame: React.FC = () => {
         >
           Start Game
         </button>
+        <Leaderboard scores={highScores} />
       </div>
     );
   }
@@ -137,6 +171,7 @@ const QuizGame: React.FC = () => {
         totalQuestions={questions.length}
         onRestart={handleStartGame}
         onSubmitScore={handleSubmitScore}
+        highScores={highScores}
       />
     );
   }
@@ -214,9 +249,10 @@ interface EndScreenProps {
   totalQuestions: number;
   onRestart: () => void;
   onSubmitScore: (name: string) => void;
+  highScores: ScoreEntry[];
 }
 
-const EndScreen: React.FC<EndScreenProps> = ({ score, totalQuestions, onRestart, onSubmitScore }) => {
+const EndScreen: React.FC<EndScreenProps> = ({ score, totalQuestions, onRestart, onSubmitScore,highScores }) => {
   const [name, setName] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -257,15 +293,41 @@ const EndScreen: React.FC<EndScreenProps> = ({ score, totalQuestions, onRestart,
         <p className="text-lg text-green-700 mb-4">Score saved!</p>
       )}
 
+      {submitted && (
+        <p className="text-lg text-green-700 mb-4">Score saved! See you on the leaderboard!</p>
+      )}
+
       <button
         onClick={onRestart}
         className="text-xl font-bold px-10 py-3 border-none rounded-lg cursor-pointer bg-blue-600 text-white transition-all duration-200 hover:bg-blue-700 mt-4"
       >
         Play Again
       </button>
+      <Leaderboard scores={highScores} />
 
     </div>
   );
 };
+
+const Leaderboard: React.FC<{ scores: ScoreEntry[] }> = ({ scores }) => (
+  <div className="mt-10 text-left">
+    <h3 className="text-center text-2xl font-bold text-gray-800 border-b border-gray-200 pb-3 mb-4">🥇 High Scores</h3>
+    {scores.length === 0 ? (
+      <p className="text-center text-gray-600">No scores yet. Be the first!</p>
+    ) : (
+      <ol className="list-none p-0">
+        {scores.map((entry, index) => (
+          <li
+            key={entry.id}
+            className={`flex justify-between items-center p-3 text-lg rounded-md ${index % 2 === 0 ? 'bg-gray-50' : ''} ${index === 0 ? 'font-bold text-orange-600' : ''}`}
+          >
+            <span>{index + 1}. {entry.name}</span>
+            <strong>{entry.score}</strong>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
+);
 
 export default QuizGame;
